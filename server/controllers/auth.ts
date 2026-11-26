@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { prisma } from "../utils/prisma";
+import { ACCESS_TOKEN_SECRET, REFRESH_TOKEN_SECRET } from "../constants/auth";
 
 async function authenticate(req: Request, res: Response) {
   const { email, password } = req.body;
@@ -20,11 +21,11 @@ async function authenticate(req: Request, res: Response) {
 
     if (passwordCorrect) {
       return res.status(200).json({
-        accessToken: jwt.sign({ sub: user.id }, "accessJWTSecret", {
+        accessToken: jwt.sign({ sub: user.id }, ACCESS_TOKEN_SECRET, {
           expiresIn: 1200,
         }),
 
-        refreshToken: jwt.sign({ sub: user.id }, "refreshJWTSecret", {
+        refreshToken: jwt.sign({ sub: user.id }, REFRESH_TOKEN_SECRET, {
           expiresIn: 1209600,
         }),
       });
@@ -45,11 +46,11 @@ async function refresh(req: Request, res: Response) {
 
   if (user) {
     return res.status(200).json({
-      accessToken: jwt.sign({ sub: user.id }, "accessJWTSecret", {
+      accessToken: jwt.sign({ sub: user.id }, ACCESS_TOKEN_SECRET, {
         expiresIn: 1200,
       }),
 
-      refreshToken: jwt.sign({ sub: user.id }, "refreshJWTSecret", {
+      refreshToken: jwt.sign({ sub: user.id }, REFRESH_TOKEN_SECRET, {
         expiresIn: 1209600,
       }),
     });
